@@ -1,0 +1,89 @@
+<!doctype html>
+<html lang="zh-CN">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
+<meta name="theme-color" content="#0c1421">
+<title>FloodCity 淹城 · 城市洪水模拟</title>
+<link rel="stylesheet" href="style.css">
+</head>
+<body>
+<header>
+  <div class="brand">
+    <svg viewBox="0 0 42 42" fill="currentColor" aria-hidden="true"><path d="M4 24V13l8-4v12zM16 20V5l9-4v22zM29 23V10l8 4v7z"/><path d="M2 27q9-6 18-1t20-1v5q-11 6-20 1T2 32zM2 35q9-6 18-1t20-1v4q-11 7-20 2T2 40z"/></svg>
+    FloodCity<span>淹城</span>
+  </div>
+  <div class="actions">
+    <div class="seed"><button id="seed" title="编辑城市种子"><span>城市种子</span><b id="code">2048</b></button><button id="random" title="随机生成城市" aria-label="随机生成城市"><i data-i="dice"></i></button></div>
+    <div class="sep"></div>
+    <button id="share" title="复制城市链接" aria-label="复制城市链接"><i data-i="link"></i></button>
+    <button id="help" aria-label="模型说明"><i data-i="help"></i><span>模型说明</span></button>
+  </div>
+</header>
+<main>
+  <canvas id="map" aria-label="等距城市地图，拖动浏览，滚轮或双指缩放，选择堤坝或沙袋后在陆地上划线"></canvas>
+  <div class="shade"></div>
+  <section class="panel glass">
+    <h2><span class="beacon"></span>实时灾情</h2>
+    <div class="stats">
+      <div><i data-i="waves"></i><span>淹没面积</span><strong id="area">0.00</strong><small>km²</small></div>
+      <div><i data-i="city"></i><span>受灾建筑</span><strong id="count">0</strong><small>栋</small></div>
+      <div><i data-i="users"></i><span>受灾人口<em>估算</em></span><strong id="people">0</strong><small>人</small></div>
+    </div>
+    <button id="compare" aria-expanded="false" aria-controls="delta"><i data-i="compare"></i><span>防护对比</span><i data-i="arrow"></i></button>
+    <div id="delta" hidden>
+      <table><thead><tr><th></th><th>无防护</th><th>有防护</th><th>减少</th></tr></thead><tbody></tbody></table>
+      <p id="note"></p><button id="demo">试放单岸长堤</button>
+    </div>
+  </section>
+  <div class="nav">
+    <button class="glass" id="layers" aria-pressed="false" aria-label="高程图层" title="切换高程图"><i data-i="layers"></i></button>
+    <div class="glass">
+      <button id="plus" aria-label="放大" title="放大"><i data-i="plus"></i></button>
+      <button id="minus" aria-label="缩小" title="缩小"><i data-i="minus"></i></button>
+    </div>
+    <button class="glass" id="home" aria-label="复位视角" title="复位视角"><i data-i="target"></i></button>
+  </div>
+  <div id="key" class="glass"><span>河道</span><span>漫水区</span><span>受灾建筑</span></div>
+  <div id="elev" class="glass" hidden>0 m <b></b> ≥8 m</div>
+  <div class="tools glass" role="group" aria-label="地图工具">
+    <button data-mode="0" aria-pressed="true"><i data-i="hand"></i>浏览</button>
+    <button data-mode="300" aria-pressed="false"><i data-i="wall"></i>堤坝</button>
+    <button data-mode="100" aria-pressed="false"><i data-i="bag"></i>沙袋</button>
+    <div class="sep"></div>
+    <button id="undo" title="撤销上一笔" aria-label="撤销上一笔" disabled><i data-i="undo"></i></button>
+    <button id="clear" title="清空防护" aria-label="清空防护" disabled><i data-i="trash"></i></button>
+  </div>
+  <div id="hint" hidden></div>
+  <div id="toast" role="status" hidden></div>
+</main>
+<footer>
+  <div class="level"><div><i data-i="waves"></i>当前水位</div><output for="range">2.20</output> <span>m</span></div>
+  <div class="slider">
+    <input id="range" type="range" min="0" max="800" value="220" step="5" aria-label="当前水位（米）">
+    <div id="ticks"></div>
+  </div>
+  <div class="playback">
+    <button id="play"><i data-i="play"></i><span>播放洪峰</span></button>
+    <button id="speed" title="切换播放速度">1×</button>
+    <button id="reset" aria-label="重置水位" title="重置水位"><i data-i="reset"></i></button>
+  </div>
+</footer>
+<dialog id="info">
+  <form method="dialog"><button class="close" aria-label="关闭"><i data-i="close"></i></button></form>
+  <h2>淹城 · 模型说明</h2>
+  <h3>水从哪里来？</h3><p>河道是持续水源。水只会通过相邻的上、下、左、右四个方向漫入低于水位的格子。未连通的洼地保持干燥。点击右侧图层可查看地面高程。</p>
+  <h3>如何布防？</h3><p>选择堤坝（加高 3 m）或沙袋（加高 1 m），在陆地上拖动画线，尽量把两端接到高地。水能绕过缺口，也能越顶。重复放置取最高值，河道与建筑中心自动跳过。点击「防护对比」查看同水位的差值。</p>
+  <h3>如何读数？</h3><p>每格 10 × 10 m，淹没面积不含原河道。建筑中心进水即熄灯变红。人口按建筑面积、层数和假设密度估算。浏览时点按地图可查局部数据。</p>
+  <h3>模拟边界</h3><p>洪峰按预设曲线涨落，逐帧计算静态连通范围。忽略流速、水量守恒、排水和退水滞留。城市与人口均为虚构，仅作演示，不用于实际防汛决策。</p>
+</dialog>
+<dialog id="edit">
+  <form id="seedForm">
+    <h2>城市种子</h2><p>相同种子会生成相同城市。更换城市会清空防护。</p>
+    <input id="seedInput" maxlength="32" required aria-label="城市种子" autocomplete="off">
+    <div><button type="button" id="cancel">取消</button><button class="primary">生成城市</button></div>
+  </form>
+</dialog>
+<script src="model.js"></script><script src="view.js"></script><script src="app.js"></script>
+</body>
+</html>
