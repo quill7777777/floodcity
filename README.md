@@ -1,5 +1,7 @@
 # FloodCity《淹城》
 
+**▶ 在线玩：https://quill7777777.github.io/floodcity/**（不用下载，打开就能玩；觉得有意思点个 Star ⭐）
+
 在虚构的临河城市中观察洪水漫溢，试着把堤坝两端接到高地，再对比受灾范围。单页应用使用原生 JavaScript 和 Canvas 2D，运行时不访问第三方服务，无需构建、密钥或下载地图。
 
 ![洪峰播放实录](media/flood.gif)
